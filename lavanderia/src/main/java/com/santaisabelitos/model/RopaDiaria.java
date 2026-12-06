@@ -25,6 +25,11 @@ public class RopaDiaria extends PedidoPrenda{
     public double calcularCostoTotal() {
         return (pesoKg * 2500) + ("Hipoalergénico".equalsIgnoreCase(tipoDetergente) ? 1500 : 0);
     }
+
+    @Override
+    public String getDetalle() {
+        return pesoKg + "Kg | Tipo Detergente: " + tipoDetergente;
+    }
     
     public double getPesoKg() {
         return pesoKg;

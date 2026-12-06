@@ -25,7 +25,12 @@ public class TrajeFormal extends PedidoPrenda{
     public double calcularCostoTotal() {
         return (cantidadPiezas * 6500) + (("Seda".equalsIgnoreCase(tipoTela) || "Lana".equalsIgnoreCase(tipoTela) ? (2000 * cantidadPiezas) : 0));
     }
-    
+
+    @Override
+    public String getDetalle() {
+        return  cantidadPiezas + " Piezas | Tipo Tela: " + tipoTela;
+    }
+
     public int getCantidadPiezas() {
         return cantidadPiezas;
     }

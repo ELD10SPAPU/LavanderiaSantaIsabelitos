@@ -28,6 +28,8 @@ public abstract class PedidoPrenda {
 
     public abstract double calcularCostoTotal();
 
+    public abstract String getDetalle();
+        
     public String getId() {
         return id;
     }
