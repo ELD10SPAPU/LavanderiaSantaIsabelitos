@@ -1,14 +1,14 @@
 package com.santaisabelitos.model;
 
 public abstract class PedidoPrenda {
-    private String id;
+    private int id;
     private String fechaIngreso;
     private String estado;
     private String observaciones;
     private String nombreCliente;
 
     //CON ID
-    public PedidoPrenda(String id,String fechaIngreso,String estado,String observaciones,String nombreCliente) {
+    public PedidoPrenda(int id,String fechaIngreso,String estado,String observaciones,String nombreCliente) {
         this.id = id;
         this.fechaIngreso = fechaIngreso;
         this.estado = estado;
@@ -30,11 +30,11 @@ public abstract class PedidoPrenda {
 
     public abstract String getDetalle();
         
-    public String getId() {
+    public int getId() {
         return id;
     }
 
-    public void setId(String id) {
+    public void setId(int id) {
         this.id = id;
     }
 

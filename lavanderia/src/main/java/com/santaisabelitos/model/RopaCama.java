@@ -10,7 +10,7 @@ public class RopaCama extends PedidoPrenda{
         this.esPlumonAlcolchado = esPlumonAlcolchado;
     }
 
-    public RopaCama(String id, String fechaIngreso, String estado, String observaciones, String nombreCliente,String tamano,boolean esPlumonAlcolchado) {
+    public RopaCama(int id, String fechaIngreso, String estado, String observaciones, String nombreCliente,String tamano,boolean esPlumonAlcolchado) {
         super(id, fechaIngreso, estado, observaciones, nombreCliente);
         this.tamano = tamano;
         this.esPlumonAlcolchado = esPlumonAlcolchado;

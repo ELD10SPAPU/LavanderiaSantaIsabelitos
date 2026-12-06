@@ -10,7 +10,7 @@ public class TrajeFormal extends PedidoPrenda{
         this.tipoTela = tipoTela;
     }
 
-    public TrajeFormal(String id, String fechaIngreso, String estado, String observaciones, String nombreCliente,int cantidadPiezas, String tipoTela) {
+    public TrajeFormal(int id, String fechaIngreso, String estado, String observaciones, String nombreCliente,int cantidadPiezas, String tipoTela) {
         super(id, fechaIngreso, estado, observaciones, nombreCliente);
         this.cantidadPiezas = cantidadPiezas;
         this.tipoTela = tipoTela;

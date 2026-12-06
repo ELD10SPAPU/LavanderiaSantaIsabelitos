@@ -10,7 +10,7 @@ public class RopaDiaria extends PedidoPrenda{
         this.tipoDetergente = tipoDetergente;
     }
 
-    public RopaDiaria(String id, String fechaIngreso, String estado, String observaciones, String nombreCliente, double pesoKg, String tipoDetergente) {
+    public RopaDiaria(int id, String fechaIngreso, String estado, String observaciones, String nombreCliente, double pesoKg, String tipoDetergente) {
         super(id, fechaIngreso, estado, observaciones, nombreCliente);
         this.pesoKg = pesoKg;
         this.tipoDetergente = tipoDetergente;
