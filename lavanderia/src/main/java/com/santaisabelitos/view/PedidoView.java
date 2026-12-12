@@ -1,0 +1,275 @@
+package com.santaisabelitos.view;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+
+import com.santaisabelitos.controller.PedidoController;
+import com.santaisabelitos.model.PedidoPrenda;
+import com.santaisabelitos.model.RopaCama;
+import com.santaisabelitos.model.RopaDiaria;
+import com.santaisabelitos.model.TrajeFormal;
+
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.geometry.Insets;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+import javafx.scene.control.TextFormatter;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
+import javafx.util.StringConverter;
+
+public class PedidoView {
+    
+    private PedidoController controller;
+    private TableView<PedidoPrenda> tablaPedido;
+
+    //tipo, fechaIngreso, estado, observaciones, nombreCliente
+    private ComboBox<String> cmbTipo;
+    private DatePicker dtpFechaIngreso;
+    private ComboBox<String> cmbEstado;
+    private TextField txtObservaciones;
+    private TextField txtNombreCliente;
+
+    //tamano, esPlumonAlcolchado
+    private VBox panelRopaCama;
+    private ComboBox<String> cmbTamano;
+    private CheckBox chkEsPlumonAlcolchado;
+
+    //pesoKg, tipoDetergente
+    private VBox panelRopaDiaria;
+    private TextField txtPesoKg;
+    private ComboBox<String> cmbTipoDetergente;
+
+    //cantidadPiezas, tipoTela
+    private VBox panelTrajeFormal;
+    private TextField txtCantidadPiezas;
+    private ComboBox<String> cmbTipoTela;
+
+    private Label lblEstado;
+
+    private int idSeleccionado = -1;    
+
+    public PedidoView(){
+        this.controller = new PedidoController();
+    }
+
+    public void setController(PedidoController controller){
+        this.controller = controller;
+    }
+
+    public Scene crearEscena(){
+        VBox panelFormulario = crearPanelFormulario();
+        VBox panelTabla = crearPanelTabla();
+
+        HBox.setHgrow(panelTabla, Priority.ALWAYS);
+
+        HBox raiz = new HBox(20,panelFormulario,panelTabla);
+        raiz.setPadding(new Insets(20));
+
+        return new Scene(raiz,1020,560);
+    }
+
+    private VBox crearPanelFormulario(){
+        Label lblTitulo = new Label("Lavanderia 'Santa Isabelitos' - Pedidos");
+        lblTitulo.setStyle("-fx-font-size: 17px; -fx-font-weight: bold;");
+
+        cmbTipo = new ComboBox<>();
+        cmbTipo.getItems().addAll("ROPA CAMA", "ROPA DIARIA", "TRAJE FORMAL");
+        cmbTipo.setValue("ROPA CAMA");
+        cmbTipo.setMaxWidth(Double.MAX_VALUE);
+
+        dtpFechaIngreso = new DatePicker();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        dtpFechaIngreso.setConverter(new StringConverter<LocalDate>(){
+            @Override
+            public String toString(LocalDate date) {
+                return (date != null) ? formatter.format(date) : "";
+            }
+            @Override
+            public LocalDate fromString(String string) {
+                return (string != null && !string.isEmpty()) ? LocalDate.parse(string, formatter): null;
+            }  
+        });
+        
+        cmbEstado = new ComboBox<>();
+        cmbEstado.getItems().addAll("Recibido", "En Proceso", "Listo", "Entregado");
+        cmbEstado.setValue("Recibido");
+        cmbEstado.setMaxWidth(Double.MAX_VALUE);
+
+        txtObservaciones = new TextField();
+        txtObservaciones.setPromptText("");
+
+        txtNombreCliente = new TextField();
+        txtNombreCliente.setPromptText("Santa Isabelito");
+        
+        //tamano, esPlumonAlcolchado
+        cmbTamano = new ComboBox<>();
+        cmbTamano.getItems().addAll("1 plaza", "2 plazas", "King");
+        cmbTamano.setValue("King");
+        cmbTamano.setMaxWidth(Double.MAX_VALUE);
+
+        chkEsPlumonAlcolchado = new CheckBox("Es Plumon Alcolchado (+$3.000)");
+        
+        panelRopaCama = new VBox(6,
+            new Label("Tamaño: "), cmbTamano,
+            chkEsPlumonAlcolchado);
+
+        //pesoKg, tipoDetergente
+
+        txtPesoKg = new TextField();
+        txtPesoKg.setPromptText("Ej: 12.5");
+
+        cmbTipoDetergente = new ComboBox<>();
+        cmbTipoDetergente.getItems().addAll("Estandar", "Hipoalergenico", "Suavizante Extra");
+        cmbTipoDetergente.setValue("Estandar");
+        cmbTipoDetergente.setMaxWidth(Double.MAX_VALUE);
+
+        panelRopaDiaria = new VBox(6,
+            new Label("Peso en Kg: "), txtPesoKg,
+            new Label("Tipo de Detergente: "), cmbTipoDetergente);
+
+        //cantidadPiezas, tipoTela
+        
+        txtCantidadPiezas = new TextField();
+        txtCantidadPiezas.setPromptText("3");
+
+        cmbTipoTela = new ComboBox<>();
+        cmbTipoTela.getItems().addAll("Lana","Seda","Lino","Poliester");
+        cmbTipoTela.setValue("Seda");
+
+        panelTrajeFormal = new VBox(6,
+            new Label("Cantidad de Piezas: "), txtCantidadPiezas,
+            new Label("Tipo de Tela"), cmbTipoTela
+        );
+        actualizarVisibilidadTipo();
+        cmbTipo.setOnAction(e -> actualizarVisibilidadTipo());
+
+        Button btnGuardar = new Button("Guardar");
+        Button btnActualizar = new Button("Actualizar");
+        Button btnEliminar = new Button("Eliminar");
+        Button btnLimpiar = new Button("Limpiar");
+        
+        btnGuardar.setOnAction(e -> accionGuardar());
+        btnActualizar.setOnAction(e -> accionActualizar());
+        btnEliminar.setOnAction(e -> accionEliminar);
+        btnLimpiar.setOnAction(e -> limpiarFormulario);
+
+        HBox filaBotones = new HBox(8, btnGuardar, btnActualizar, btnEliminar, btnLimpiar);
+
+        lblEstado = new Label("Listo.");
+        lblEstado.setWrapText(true);
+
+        VBox panel = new VBox(8,
+            lblTitulo,
+            new Label("Tipo de Pedido: "), cmbTipo,
+            new Label("Fecha de Ingreso: "), dtpFechaIngreso,
+            new Label("Estado: "), cmbEstado,
+            new Label("Observaciones: "), txtObservaciones,
+            new Label("Nombre cliente: "), txtNombreCliente,
+            panelRopaCama,
+            panelRopaDiaria,
+            panelTrajeFormal,
+            filaBotones,
+            lblEstado);
+        panel.setPrefWidth(330);
+        return panel;
+    }
+
+    private VBox crearPanelTabla(){
+        Label lblSubtitulo = new Label("Pedidos Registrados en Oracle");
+        lblSubtitulo.setStyle("-fx-font-size: 16px; -fx-font-weight: bold");
+        
+        tablaPedido = new TableView<>();
+
+        TableColumn<PedidoPrenda, Integer> colId = new TableColumn<>("ID");
+        colId.setCellValueFactory(new PropertyValueFactory<>("id"));
+        colId.setPrefWidth(50);
+
+        TableColumn<PedidoPrenda, String> colTipo = new TableColumn<>("Tipo");
+        colTipo.setCellValueFactory(new PropertyValueFactory<>("tipo"));
+        colTipo.setPrefWidth(115);
+
+        TableColumn<PedidoPrenda, LocalDate> colFecha = new TableColumn<>("Fecha Ingreso");
+        colFecha.setCellValueFactory(new PropertyValueFactory<>("fechaIngreso"));
+        colFecha.setPrefWidth(110);
+
+        TableColumn<PedidoPrenda, String> colEstado = new TableColumn<>("Estado");
+        colEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
+        colEstado.setPrefWidth(115);
+
+        TableColumn<PedidoPrenda, String> colObservaciones = new TableColumn<>("Observaciones");
+        colObservaciones.setCellValueFactory(new PropertyValueFactory<>("observaciones"));
+        colObservaciones.setPrefWidth(130);
+
+        TableColumn<PedidoPrenda, String> colCliente = new TableColumn<>("Cliente");
+        colCliente.setCellValueFactory(new PropertyValueFactory<>("nombreCliente"));
+        colCliente.setPrefWidth(115);
+
+        TableColumn<PedidoPrenda, String> colDetalle = new TableColumn<>("Detalle");
+        colDetalle.setCellValueFactory(new PropertyValueFactory<>("detalle"));
+        colDetalle.setPrefWidth(210);
+
+        TableColumn<PedidoPrenda,Integer> colPago = new TableColumn<>("Monto Final ($)");
+        colPago.setCellValueFactory(new PropertyValueFactory<>("montoFinal"));
+        colPago.setPrefWidth(120);
+
+        tablaPedido.getColumns().add(colId);
+        tablaPedido.getColumns().add(colTipo);
+        tablaPedido.getColumns().add(colFecha);
+        tablaPedido.getColumns().add(colEstado);
+        tablaPedido.getColumns().add(colObservaciones);
+        tablaPedido.getColumns().add(colCliente);
+        tablaPedido.getColumns().add(colDetalle);
+        tablaPedido.getColumns().add(colPago);
+
+        tablaPedido.getSelectionModel().selectedItemProperty().addListener((obs,anterior,seleccionado) -> {
+            if (seleccionado != null){
+                idSeleccionado = seleccionado.getId();
+                cmbTipo.setValue(seleccionado.getTipo());
+                cmbEstado.setValue(seleccionado.getEstado());
+                actualizarVisibilidadTipo();
+
+                txtObservaciones.setText(seleccionado.getObservaciones());
+                txtNombreCliente.setText(seleccionado.getNombreCliente());
+
+                if (seleccionado instanceof RopaCama ropaCama){
+                    
+
+                } else if (seleccionado instanceof RopaDiaria ropaDiaria){
+
+                } else if (seleccionado instanceof TrajeFormal trajeFormal){
+
+                }
+
+                lblEstado.setText("Editando Pedido ID #" + idSeleccionado);
+            }
+        });
+
+        VBox.setVgrow(tablaPedido, Priority.ALWAYS);
+        return new VBox(10, lblSubtitulo, tablaPedido);
+    }
+
+    private void actualizarVisibilidadTipo(){
+
+        boolean esRopaCama = "ROPA CAMA".equals(cmbTipo.getValue());
+        boolean esRopaDiaria = "ROPA DIARIA".equals(cmbTipo.getValue());
+        boolean esTrajeFormal = "TRAJE FORMAL".equals(cmbTipo.getValue());
+
+        panelRopaCama.setVisible(esRopaCama);
+        panelRopaCama.setManaged(esRopaCama);
+        panelRopaDiaria.setVisible(esRopaDiaria);
+        panelRopaDiaria.setManaged(esRopaDiaria);
+        panelTrajeFormal.setVisible(esTrajeFormal);
+        panelTrajeFormal.setManaged(esTrajeFormal);
+    }
+}

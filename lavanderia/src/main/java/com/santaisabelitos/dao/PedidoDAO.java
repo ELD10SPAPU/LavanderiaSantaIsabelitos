@@ -48,7 +48,7 @@ public class PedidoDAO {
     }
 
     public boolean guardar(PedidoPrenda pedidoPrenda){
-        String sql_insert = "INSERT INTO pedidos_prenda (tipo, fechaIngreso, estado, observaciones, nombreCliente, tamano, esPlumonAlcolchado, pesoKg, tipoDetergente, cantidadPiezas, tipoTela) VALUES (?,?,?,?,?,?,?,?,?,?,?)";
+        String sql_insert = "INSERT INTO pedidos_prenda (tipo, fechaIngreso, estado, observaciones, nombreCliente, tamano, esPlumonAlcolchado, pesoKg, tipoDetergente, cantidadPiezas, tipoTela) VALUES (?,TO_DATE(?,'YYYY-MM-DD'),?,?,?,?,?,?,?,?,?)";
         try (Connection conn = ConexionDB.obtenerConexion();
             PreparedStatement ps = conn.prepareStatement(sql_insert)){
                 ps.setString(1, pedidoPrenda.getTipo());
@@ -59,7 +59,7 @@ public class PedidoDAO {
                 if (pedidoPrenda instanceof RopaCama ropaCama){
                     ps.setString(6, ropaCama.getTamano());
                     ps.setString(7, ropaCama.isEsPlumonAlcolchado() ? "S" : "N");
-                    ps.setNull(8, Types.INTEGER);
+                    ps.setNull(8, Types.NUMERIC);
                     ps.setNull(9, Types.VARCHAR);
                     ps.setNull(10,Types.INTEGER);
                     ps.setNull(11,Types.VARCHAR);
@@ -73,7 +73,7 @@ public class PedidoDAO {
                 } else if (pedidoPrenda instanceof TrajeFormal trajeFormal) {
                     ps.setNull(6, Types.CHAR);
                     ps.setNull(7, Types.CHAR);
-                    ps.setNull(8, Types.INTEGER);
+                    ps.setNull(8, Types.NUMERIC);
                     ps.setNull(9, Types.VARCHAR);
                     ps.setInt(10, trajeFormal.getCantidadPiezas());
                     ps.setString(11, trajeFormal.getTipoTela());
@@ -98,7 +98,7 @@ public class PedidoDAO {
                 if (pedidoPrenda instanceof RopaCama ropaCama){
                     ps.setString(6, ropaCama.getTamano());
                     ps.setString(7, ropaCama.isEsPlumonAlcolchado() ? "S" : "N");
-                    ps.setNull(8, Types.INTEGER);
+                    ps.setNull(8, Types.NUMERIC);
                     ps.setNull(9, Types.VARCHAR);
                     ps.setNull(10,Types.INTEGER);
                     ps.setNull(11,Types.VARCHAR);
@@ -112,7 +112,7 @@ public class PedidoDAO {
                 } else if (pedidoPrenda instanceof TrajeFormal trajeFormal) {
                     ps.setNull(6, Types.CHAR);
                     ps.setNull(7, Types.CHAR);
-                    ps.setNull(8, Types.INTEGER);
+                    ps.setNull(8, Types.NUMERIC);
                     ps.setNull(9, Types.VARCHAR);
                     ps.setInt(10, trajeFormal.getCantidadPiezas());
                     ps.setString(11, trajeFormal.getTipoTela());
