@@ -15,6 +15,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
@@ -25,6 +26,7 @@ import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
+import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -171,8 +173,8 @@ public class PedidoView {
         
         btnGuardar.setOnAction(e -> accionGuardar());
         btnActualizar.setOnAction(e -> accionActualizar());
-        btnEliminar.setOnAction(e -> accionEliminar));
-        btnLimpiar.setOnAction(e -> limpiarFormulario));
+        btnEliminar.setOnAction(e -> accionEliminar());
+        btnLimpiar.setOnAction(e -> limpiarFormulario());
         HBox filaBotones = new HBox(8, btnGuardar, btnActualizar, btnEliminar, btnLimpiar);
 
         lblEstado = new Label("Listo.");
@@ -309,7 +311,144 @@ public class PedidoView {
         VBox.setVgrow(tablaPedido, Priority.ALWAYS);
         return new VBox(10, lblSubtitulo, tablaPedido);
     }
+//-----------------------------------------------------------------------------------------------
+    private void cargarTabla(){
+        listaPedidos.setAll(controller.obtenerPedido());
+    }
 
+    private void accionGuardar(){ //documentar
+        if (!validarCampos()) return;
+
+        if (!"RECIBIDO".equals(cmbEstado.getValue())) {
+            mostrarAlerta(AlertType.WARNING, "Un pedido nuevo debe iniciar en estado RECIBIDO.");
+            return;
+        }
+        boolean ok = controller.registrarPedido(
+            cmbTipo.getValue(),
+            dtpFechaIngreso.getValue().toString(),
+            cmbEstado.getValue(),
+            txtObservaciones.getText().trim(),
+            txtNombreCliente.getText().trim(),
+            cmbTamano.getValue(),
+            chkEsPlumonAlcolchado.isSelected(),
+            leerPeso(),
+            cmbTipoDetergente.getValue(),
+            leerPiezas(),
+            cmbTipoTela.getValue()); 
+
+        if (ok) {
+            lblEstado.setText("Pedido guardado correctamente.");
+            cargarTabla();
+            limpiarFormulario();
+        }else {
+            mostrarAlerta(AlertType.ERROR, "No se pudo guardar el pedido");
+        }
+        
+    }
+
+    private void accionActualizar(){
+        if (pedidoSeleccionado == null) {
+            mostrarAlerta(AlertType.WARNING, "Selecciona un pedido de la tabla para actualizar");
+            return;
+        }
+        if (!validarCampos()) return ;
+            
+        int actual = ESTADOS.indexOf(pedidoSeleccionado.getEstado().toUpperCase());
+        int nuevo = ESTADOS.indexOf(cmbEstado.getValue());
+        if (nuevo != actual && nuevo != actual + 1) {
+            mostrarAlerta(AlertType.WARNING, "El estado solo puede mantenerse o avanzar un paso:" 
+            + ESTADOS.get(actual) + " → " + (actual + 1 < ESTADOS.size() ? ESTADOS.get(actual + 1) : "-"));
+            return;
+        }
+
+        boolean ok = controller.actualizarPlan(
+                idSeleccionado,
+                cmbTipo.getValue(),
+                dtpFechaIngreso.getValue().toString(),
+                cmbEstado.getValue(),
+                txtObservaciones.getText().trim(),
+                txtNombreCliente.getText().trim(),
+                cmbTamano.getValue(),
+                chkEsPlumonAlcolchado.isSelected(),
+                leerPeso(),
+                cmbTipoDetergente.getValue(),
+                leerPiezas(),
+                cmbTipoTela.getValue());
+
+        if (ok) {
+            lblEstado.setText("Pedido #" + idSeleccionado + "actualizado.");
+            cargarTabla();
+            limpiarFormulario();
+        }else {
+            mostrarAlerta(AlertType.ERROR, "No se pudo actualiazr el pedido.");
+        }
+
+    }
+
+    private void accionEliminar(){
+        if (pedidoSeleccionado == null) {
+            mostrarAlerta(AlertType.WARNING, "Selecciona un pedido de la tabla para eliminar");
+            return;
+        }
+        if ("ENTREGADO".equalsIgnoreCase(pedidoSeleccionado.getEstado())) {
+            mostrarAlerta(AlertType.INFORMATION, "El pedido ya fue ENTREGADO y no se puede eliminar");
+            return; 
+        }
+
+        Alert confirmacion = new Alert(AlertType.CONFIRMATION, "¿ELminar el pedido #" + idSeleccionado + "?");
+        confirmacion.setHeaderText(null);
+        if (confirmacion.showAndWait().orElse(null) != javafx.scene.control.ButtonType.OK) {
+            return;
+        }
+
+        if (controller.eliminarPedido(idSeleccionado)) {
+            lblEstado.setText("Pedido eliminado.");
+            cargarTabla();
+            limpiarFormulario();
+        }else {
+            mostrarAlerta(AlertType.ERROR, "No se pudo eliminar el pedido.");
+        }
+    }
+
+    private void limpiarFormulario(){
+        idSeleccionado = -1;
+        pedidoSeleccionado = null;
+        tablaPedido.getSelectionModel().clearSelection();
+
+        cmbTipo.setValue("ROPA CAMA");
+        dtpFechaIngreso.setValue(LocalDate.now());
+        cmbEstado.setValue("RECIBIDO");
+        txtObservaciones.clear();
+        txtNombreCliente.clear();
+
+        cmbTamano.setValue("King");
+        chkEsPlumonAlcolchado.setSelected(false);
+
+        txtPesoKg.clear();
+        cmbTipoDetergente.setValue("Estándar");
+
+        txtCantidadPiezas.clear();
+        cmbTipoTela.setValue("Seda");
+
+        actualizarVisibilidadTipo();
+        lblEstado.setText("Listo.");
+    }
+//----------------------------------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+//------------------------------------------------------------------------------------------------------------
     private void actualizarVisibilidadTipo(){
 
         boolean esRopaCama = "ROPA CAMA".equals(cmbTipo.getValue());
