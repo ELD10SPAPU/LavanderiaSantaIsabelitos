@@ -25,7 +25,6 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.scene.control.TextFormatter;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
@@ -84,6 +83,8 @@ public class PedidoView {
 
         HBox raiz = new HBox(20,panelFormulario,panelTabla);
         raiz.setPadding(new Insets(20));
+
+        cargarTabla();
 
         return new Scene(raiz,1020,560);
     }
@@ -361,7 +362,7 @@ public class PedidoView {
             return;
         }
 
-        boolean ok = controller.actualizarPlan(
+        boolean ok = controller.actualizarPedido(
                 idSeleccionado,
                 cmbTipo.getValue(),
                 dtpFechaIngreso.getValue().toString(),

@@ -17,7 +17,7 @@ public class PedidoController {
 
     //tipo, fechaIngreso, estado, observaciones, nombreCliente, tamano, esPlumonAlcolchado, pesoKg, tipoDetergente, cantidadPiezas, tipoTela
     public boolean registrarPedido (String tipo, String fechaIngreso, String estado, String observaciones, String nombreCliente, String tamano, Boolean esPlumonAlcolchado, double pesoKg, String tipoDetergente, int cantidadPiezas, String tipoTela){
-        if (tipo == null || tipo.isBlank() || fechaIngreso == null || fechaIngreso.isBlank() || estado == null || estado.isBlank() || observaciones == null || observaciones.isBlank() || nombreCliente == null || nombreCliente.isBlank()) {
+        if (tipo == null || tipo.isBlank() || fechaIngreso == null || fechaIngreso.isBlank() || estado == null || estado.isBlank() ||  nombreCliente == null || nombreCliente.isBlank()) {
             return false;
         }
         try {
@@ -38,19 +38,19 @@ public class PedidoController {
         }
     }    
 
-    public boolean actualizarPlan(int id, String tipo, String fechaIngreso, String estado, String observaciones, String nombreCliente, String tamano, Boolean esPlumonAlcolchado, double pesoKg, String tipoDetergente, int cantidadPiezas, String tipoTela){
-        if (tipo == null || tipo.isBlank() || fechaIngreso == null || fechaIngreso.isBlank() || estado == null || estado.isBlank() || observaciones == null || observaciones.isBlank() || nombreCliente == null || nombreCliente.isBlank()) {
+    public boolean actualizarPedido(int id, String tipo, String fechaIngreso, String estado, String observaciones, String nombreCliente, String tamano, Boolean esPlumonAlcolchado, double pesoKg, String tipoDetergente, int cantidadPiezas, String tipoTela){
+        if (tipo == null || tipo.isBlank() || fechaIngreso == null || fechaIngreso.isBlank() || estado == null || estado.isBlank() ||  nombreCliente == null || nombreCliente.isBlank()) {
             return false;
         }
         try {
             if ("ROPA CAMA".equalsIgnoreCase(tipo)) {
-                RopaCama ropaCama = new RopaCama(fechaIngreso,estado,observaciones,nombreCliente,tamano,esPlumonAlcolchado);
+                RopaCama ropaCama = new RopaCama(id, fechaIngreso,estado,observaciones,nombreCliente,tamano,esPlumonAlcolchado);
                 return PedidoDAO.actualizar(ropaCama);
             } else if ("ROPA DIARIA".equalsIgnoreCase(tipo)) {
-                RopaDiaria ropaDiaria = new RopaDiaria(fechaIngreso, estado, observaciones, nombreCliente, pesoKg, tipoDetergente);
+                RopaDiaria ropaDiaria = new RopaDiaria(id, fechaIngreso, estado, observaciones, nombreCliente, pesoKg, tipoDetergente);
                 return PedidoDAO.actualizar(ropaDiaria);
             } else if ("TRAJE FORMAL".equalsIgnoreCase(tipo)) {
-                TrajeFormal trajeFormal = new TrajeFormal(fechaIngreso, estado, observaciones, nombreCliente, cantidadPiezas, tipoTela);
+                TrajeFormal trajeFormal = new TrajeFormal(id, fechaIngreso, estado, observaciones, nombreCliente, cantidadPiezas, tipoTela);
                 return PedidoDAO.actualizar(trajeFormal);
             }
             return false;

@@ -36,7 +36,7 @@ public class RopaCama extends PedidoPrenda{
 
     @Override
     public String getDetalle() {
-        return tamano + " Plazas | Plumon Alcolchado: " + esPlumonAlcolchado;
+        return tamano + " | Plumon Alcolchado: " + esPlumonAlcolchado;
     }
 
     public String getTamano() {

@@ -87,7 +87,7 @@ public class PedidoDAO {
     }
 
     public boolean actualizar(PedidoPrenda pedidoPrenda){
-        String sql_update = "UPDATE pedidos_prenda SET tipo = ?, fechaIngreso = ?, estado = ?, observaciones = ?, nombreCliente = ?, tamano = ?, esPlumonAlcolchado = ?, pesoKg = ?, tipoDetergente = ?, cantidadPiezas = ?, tipoTela = ? WHERE id = ?";
+        String sql_update = "UPDATE pedidos_prenda SET tipo = ?, fechaIngreso = TO_DATE(?, 'YYYY-MM-DD'), estado = ?, observaciones = ?, nombreCliente = ?, tamano = ?, esPlumonAlcolchado = ?, pesoKg = ?, tipoDetergente = ?, cantidadPiezas = ?, tipoTela = ? WHERE id = ?";
         try (Connection conn = ConexionDB.obtenerConexion();
             PreparedStatement ps = conn.prepareStatement(sql_update)){
                 ps.setString(1, pedidoPrenda.getTipo());
