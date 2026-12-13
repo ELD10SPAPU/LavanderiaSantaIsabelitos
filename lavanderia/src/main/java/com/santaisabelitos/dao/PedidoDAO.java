@@ -29,7 +29,7 @@ public class PedidoDAO {
                 String nombreCliente = rs.getString("nombreCliente");
                 if ("ROPA CAMA".equalsIgnoreCase(tipo)){
                     String tamano = rs.getString("tamano");
-                    boolean esPlumonAlcolchado = rs.getBoolean("esPlumonAlcolchado");
+                    boolean esPlumonAlcolchado = "S".equals(rs.getString("esPlumonAlcolchado"));
                     lista.add(new RopaCama(id, fechaIngreso, estado, observaciones, nombreCliente, tamano, esPlumonAlcolchado));
                 } else if ("ROPA DIARIA".equalsIgnoreCase(tipo)){
                     double pesoKg = rs.getDouble("pesoKg");
@@ -87,7 +87,7 @@ public class PedidoDAO {
     }
 
     public boolean actualizar(PedidoPrenda pedidoPrenda){
-        String sql_update = "UPDATE pedido_prenda SET tipo = ?, fechaIngreso = ?, estado = ?, observaciones = ?, nombreCliente = ?, tamano = ?, esPlumonAlcolchado = ?, pesoKg = ?, tipoDetergente = ?, cantidadPiezas = ?, tipoTela = ? WHERE id = ?";
+        String sql_update = "UPDATE pedidos_prenda SET tipo = ?, fechaIngreso = ?, estado = ?, observaciones = ?, nombreCliente = ?, tamano = ?, esPlumonAlcolchado = ?, pesoKg = ?, tipoDetergente = ?, cantidadPiezas = ?, tipoTela = ? WHERE id = ?";
         try (Connection conn = ConexionDB.obtenerConexion();
             PreparedStatement ps = conn.prepareStatement(sql_update)){
                 ps.setString(1, pedidoPrenda.getTipo());
@@ -127,7 +127,7 @@ public class PedidoDAO {
     }
 
     public boolean eliminar(int id){
-        String sql_delete = "DELETE FROM pedido_prenda WHERE id = ?";
+        String sql_delete = "DELETE FROM pedidos_prenda WHERE id = ?";
                 try (Connection conn = ConexionDB.obtenerConexion();
             PreparedStatement ps = conn.prepareStatement(sql_delete)){
                 ps.setInt(1, id);
