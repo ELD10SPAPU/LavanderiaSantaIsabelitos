@@ -435,18 +435,61 @@ public class PedidoView {
     }
 //----------------------------------------------------------------------------------------------------
 
+private boolean validarCampos(){
+    if (dtpFechaIngreso.getValue() == null) {
+        mostrarAlerta(AlertType.WARNING, "Ingresa una fecha válida (yyyy-MM-dd).");
+        return false;
+    }
+    if (txtNombreCliente.getText().isBlank()) {
+        mostrarAlerta(AlertType.WARNING, "El nombre del cliente es obligatorio");
+        return  false;
+    }
+    if (txtObservaciones.getText().length() > 120) {
+        mostrarAlerta(AlertType.WARNING, "Las observaciones no pueden superar 120 caracteres.");
+        return false;
+    }
+    
+    String tipo = cmbTipo.getValue();
+    if ("ROPA DIARIA".equals(tipo)) {
+        double peso = leerPeso();
+        if (peso < 1.0 || peso > 30.0) {
+            mostrarAlerta(AlertType.WARNING, "El peso debe estar entre 1.0 y 30.0 kg.");
+            return false;
+        }
+    }else if ("TRAJE FORMAL".equals(tipo)) {
+        int piezas = leerPiezas();
+        if (piezas < 1 || piezas > 10) {
+            mostrarAlerta(AlertType.WARNING, "La cantidad de piezas debe estar entre 1 y 10.");
+            return false;
+        }
+    }
+    return true;
+}
 
 
+private double leerPeso(){
+    try {
+        return Double.parseDouble(txtPesoKg.getText().trim().replace(',', '.'));
+    } catch (NumberFormatException e) {
+        return -1;
+    }
+}
 
 
+private int leerPiezas(){
+    try {
+        return Integer.parseInt(txtCantidadPiezas.getText().trim());
+    } catch (NumberFormatException e) {
+        return -1;
+    }
+}
 
 
-
-
-
-
-
-
+private void mostrarAlerta(AlertType tipo, String mensaje){
+    Alert alerta = new  Alert(tipo, mensaje);
+    alerta.setHeaderText(null);
+    alerta.showAndWait();
+}
 
 //------------------------------------------------------------------------------------------------------------
     private void actualizarVisibilidadTipo(){
