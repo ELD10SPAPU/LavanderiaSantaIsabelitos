@@ -10,6 +10,7 @@ import com.santaisabelitos.model.RopaCama;
 import com.santaisabelitos.model.RopaDiaria;
 import com.santaisabelitos.model.TrajeFormal;
 
+import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
@@ -20,6 +21,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
@@ -196,7 +198,7 @@ public class PedidoView {
         Label lblSubtitulo = new Label("Pedidos Registrados en Oracle");
         lblSubtitulo.setStyle("-fx-font-size: 16px; -fx-font-weight: bold");
         
-        tablaPedido = new TableView<>();
+        tablaPedido = new TableView<>(listaPedidos);
 
         TableColumn<PedidoPrenda, Integer> colId = new TableColumn<>("ID");
         colId.setCellValueFactory(new PropertyValueFactory<>("id"));
@@ -206,7 +208,7 @@ public class PedidoView {
         colTipo.setCellValueFactory(new PropertyValueFactory<>("tipo"));
         colTipo.setPrefWidth(115);
 
-        TableColumn<PedidoPrenda, LocalDate> colFecha = new TableColumn<>("Fecha Ingreso");
+        TableColumn<PedidoPrenda, String> colFecha = new TableColumn<>("Fecha Ingreso");
         colFecha.setCellValueFactory(new PropertyValueFactory<>("fechaIngreso"));
         colFecha.setPrefWidth(110);
 
@@ -226,9 +228,16 @@ public class PedidoView {
         colDetalle.setCellValueFactory(new PropertyValueFactory<>("detalle"));
         colDetalle.setPrefWidth(210);
 
-        TableColumn<PedidoPrenda,Integer> colPago = new TableColumn<>("Monto Final ($)");
-        colPago.setCellValueFactory(new PropertyValueFactory<>("montoFinal"));
+        TableColumn<PedidoPrenda, String> colPago = new TableColumn<>("Monto Final ($)");
+        colPago.setCellValueFactory(cd -> {
+            try {
+                return new SimpleStringProperty(String.format("$%,.0f", cd.getValue().calcularCostoTotal()));
+            } catch (Exception ex) {
+                return new SimpleStringProperty("Error"); //documentar
+            }
+        });
         colPago.setPrefWidth(120);
+
 
         tablaPedido.getColumns().add(colId);
         tablaPedido.getColumns().add(colTipo);
@@ -239,23 +248,58 @@ public class PedidoView {
         tablaPedido.getColumns().add(colDetalle);
         tablaPedido.getColumns().add(colPago);
 
+        //----------------------------------------------------------------------------------
+        tablaPedido.setRowFactory(tv -> new TableRow<PedidoPrenda>(){
+        @Override   
+        protected void updateItem(PedidoPrenda item, boolean empty){
+            super.updateItem(item, empty);
+            if (empty || item == null) {
+                setStyle("");
+                return;
+            }
+            switch (item.getEstado().toUpperCase()) {
+                case "RECIBIDO" -> setStyle("-fx-background-color: #dbeafe;");
+                case "EN PROCESO" -> setStyle("-fx-background-color: #fef9c3;");
+                case "LISTO" -> setStyle("-fx-background-color: #dcfce7;");
+                case "ENTREGADO" -> setStyle("-fx-background-color: #e5e7eb; -fx-text-fill: #6b7280;");
+                
+                default -> setStyle("");
+                    
+            }
+        }
+    });//diferenciación visual por estado (color de cada fila)
+
+
+
         tablaPedido.getSelectionModel().selectedItemProperty().addListener((obs,anterior,seleccionado) -> {
             if (seleccionado != null){
+                pedidoSeleccionado = seleccionado;
                 idSeleccionado = seleccionado.getId();
                 cmbTipo.setValue(seleccionado.getTipo());
-                cmbEstado.setValue(seleccionado.getEstado());
+                cmbEstado.setValue(seleccionado.getEstado().toUpperCase());
                 actualizarVisibilidadTipo();
+
+                try {
+                    String f = seleccionado.getFechaIngreso();
+                    dtpFechaIngreso.setValue(LocalDate.parse(f.substring(0, 10)));
+                }catch (Exception e){
+                    dtpFechaIngreso.setValue(null);
+                }
 
                 txtObservaciones.setText(seleccionado.getObservaciones());
                 txtNombreCliente.setText(seleccionado.getNombreCliente());
 
                 if (seleccionado instanceof RopaCama ropaCama){
-                    
+                    cmbTamano.setValue(ropaCama.getTamano());
+                    chkEsPlumonAlcolchado.setSelected(ropaCama.isEsPlumonAlcolchado());
 
                 } else if (seleccionado instanceof RopaDiaria ropaDiaria){
+                    txtPesoKg.setText(String.valueOf(ropaDiaria.getPesoKg()));
+                    cmbTipoDetergente.setValue(ropaDiaria.getTipoDetergente()); 
 
                 } else if (seleccionado instanceof TrajeFormal trajeFormal){
-
+                    txtCantidadPiezas.setText(String.valueOf(trajeFormal.getCantidadPiezas()));
+                    cmbTipoTela.setValue(trajeFormal.getTipoTela());
                 }
 
                 lblEstado.setText("Editando Pedido ID #" + idSeleccionado);
