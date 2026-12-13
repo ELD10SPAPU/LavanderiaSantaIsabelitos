@@ -2,6 +2,7 @@ package com.santaisabelitos.view;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 import com.santaisabelitos.controller.PedidoController;
 import com.santaisabelitos.model.PedidoPrenda;
@@ -32,6 +33,9 @@ public class PedidoView {
     
     private PedidoController controller;
     private TableView<PedidoPrenda> tablaPedido;
+    private ObservableList<PedidoPrenda> listaPedidos = FXCollections.observableArrayList(); //documentar
+
+    private static final List<String> ESTADOS = List.of("RECIBIDO", "EN PROCESO", "LISTO", "ENTREGADO"); //documentar
 
     //tipo, fechaIngreso, estado, observaciones, nombreCliente
     private ComboBox<String> cmbTipo;
@@ -57,7 +61,8 @@ public class PedidoView {
 
     private Label lblEstado;
 
-    private int idSeleccionado = -1;    
+    private int idSeleccionado = -1;
+    private PedidoPrenda pedidoSeleccionado = null; //documentar
 
     public PedidoView(){
         this.controller = new PedidoController();
@@ -88,7 +93,7 @@ public class PedidoView {
         cmbTipo.setValue("ROPA CAMA");
         cmbTipo.setMaxWidth(Double.MAX_VALUE);
 
-        dtpFechaIngreso = new DatePicker();
+        dtpFechaIngreso = new DatePicker(LocalDate.now());
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
         dtpFechaIngreso.setConverter(new StringConverter<LocalDate>(){
             @Override
@@ -101,16 +106,18 @@ public class PedidoView {
             }  
         });
         
+        dtpFechaIngreso.setMaxWidth(Double.MAX_VALUE); //documentar
+
         cmbEstado = new ComboBox<>();
-        cmbEstado.getItems().addAll("Recibido", "En Proceso", "Listo", "Entregado");
-        cmbEstado.setValue("Recibido");
+        cmbEstado.getItems().addAll(ESTADOS);
+        cmbEstado.setValue("RECIBIDO");
         cmbEstado.setMaxWidth(Double.MAX_VALUE);
 
         txtObservaciones = new TextField();
-        txtObservaciones.setPromptText("");
+        txtObservaciones.setPromptText("Max. 120 caracteres"); //documentar antes estaba vacio
 
         txtNombreCliente = new TextField();
-        txtNombreCliente.setPromptText("Santa Isabelito");
+        txtNombreCliente.setPromptText("Nombre del cliente");
         
         //tamano, esPlumonAlcolchado
         cmbTamano = new ComboBox<>();
@@ -130,8 +137,8 @@ public class PedidoView {
         txtPesoKg.setPromptText("Ej: 12.5");
 
         cmbTipoDetergente = new ComboBox<>();
-        cmbTipoDetergente.getItems().addAll("Estandar", "Hipoalergenico", "Suavizante Extra");
-        cmbTipoDetergente.setValue("Estandar");
+        cmbTipoDetergente.getItems().addAll("Estándar", "Hipoalergénico", "Suavizante Extra");
+        cmbTipoDetergente.setValue("Estándar");
         cmbTipoDetergente.setMaxWidth(Double.MAX_VALUE);
 
         panelRopaDiaria = new VBox(6,
@@ -141,11 +148,12 @@ public class PedidoView {
         //cantidadPiezas, tipoTela
         
         txtCantidadPiezas = new TextField();
-        txtCantidadPiezas.setPromptText("3");
+        txtCantidadPiezas.setPromptText("Entre 1 y 10"); //documentar
 
         cmbTipoTela = new ComboBox<>();
-        cmbTipoTela.getItems().addAll("Lana","Seda","Lino","Poliester");
+        cmbTipoTela.getItems().addAll("Lana","Seda","Lino","Poliéster");
         cmbTipoTela.setValue("Seda");
+        cmbTipoTela.setMaxWidth(Double.MAX_VALUE); // documentar
 
         panelTrajeFormal = new VBox(6,
             new Label("Cantidad de Piezas: "), txtCantidadPiezas,
@@ -161,9 +169,8 @@ public class PedidoView {
         
         btnGuardar.setOnAction(e -> accionGuardar());
         btnActualizar.setOnAction(e -> accionActualizar());
-        btnEliminar.setOnAction(e -> accionEliminar);
-        btnLimpiar.setOnAction(e -> limpiarFormulario);
-
+        btnEliminar.setOnAction(e -> accionEliminar));
+        btnLimpiar.setOnAction(e -> limpiarFormulario));
         HBox filaBotones = new HBox(8, btnGuardar, btnActualizar, btnEliminar, btnLimpiar);
 
         lblEstado = new Label("Listo.");
